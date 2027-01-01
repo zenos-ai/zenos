@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research · Zenos</title>
+<link rel="stylesheet" href="/research/style.css">
+<script defer src="/research/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a id="home" href="/" aria-label="Home"><img src="/research/logo.svg" alt="Zenos"></a>
+<span class="section">Research</span>
+<span class="spacer"></span>
+<span id="sync" role="status">Connecting…</span>
+<button id="refresh" aria-label="Refresh dashboard" title="Refresh dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+</div></header>
+<main class="wrap">
+<div class="bar" id="chooser" hidden>
+<label for="pick">Sketchpads</label><span class="divider">/</span><select id="pick" aria-label="Select sketchpad"></select>
+<div class="spacer"></div><button id="create" hidden>＋ New sketchpad</button>
+</div>
+<div id="alert" role="alert" hidden></div>
+<div id="heading"></div>
+<nav aria-label="Research views"></nav>
+<div id="notices" hidden role="status"></div>
+<div id="content"></div>
+</main>
+<dialog aria-labelledby="dialog-title"><div class="bar top"><h2 id="dialog-title"></h2><span class="spacer"></span><button id="close" aria-label="Close">×</button></div><div id="detail"></div></dialog>
+<noscript>Enable JavaScript to view research.</noscript>
+</body></html>

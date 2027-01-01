@@ -1,0 +1,8 @@
+{$ZENOS_DOMAIN:localhost} {
+	encode gzip
+	reverse_proxy zenos:8787 {
+		transport http {
+			read_timeout 15m
+		}
+	}
+}

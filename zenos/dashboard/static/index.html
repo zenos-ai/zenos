@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Zenos · Reasoning graph</title>
+<link rel="icon" href="/static/brand/favicon.svg">
+<link rel="stylesheet" href="/static/style.css?v=20261223-runs">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" role="img" aria-label="Zenos"></div>
+    <span class="brand-divider"></span>
+    <span class="brand-caption">Reasoning graph</span>
+  </div>
+  <div class="topbar-right">
+    <a class="classic-link" href="/research">R&amp;D sketchpads</a>
+    <span class="live-indicator"><i></i> <span id="project-name">Graph connected</span></span>
+    <label class="you-control" title="Recorded with each approval, decision and publication you make here">
+      <span>You</span>
+      <input id="learn-by" type="text" maxlength="80" placeholder="your name" autocomplete="name">
+    </label>
+    <a class="classic-link" id="classic-link" href="/classic/">Savings and audit</a>
+    <label class="run-control" for="run-pick">
+      <span>Workspace</span>
+      <select id="run-pick" aria-label="Choose workspace"></select>
+    </label>
+  </div>
+</header>
+
+<main class="page-shell">
+  <section class="intro-line">
+    <p><strong>See what agents are working on.</strong> Private work stays in your graph; public patterns are only suggestions until you accept them.</p>
+  </section>
+
+
+
+
+  <section class="surface tabs-surface" aria-label="Overview">
+    <div class="tab-bar" role="tablist" aria-label="Overview">
+      <button class="tab" role="tab" type="button" id="tab-btn-goals" aria-controls="tab-goals" data-tab="goals"><span id="goals-tab-name">Objectives</span> <span class="tab-count" id="tab-count-goals"></span></button>
+      <button class="tab" role="tab" type="button" id="tab-btn-agents" aria-controls="tab-agents" data-tab="agents">Agents <span class="tab-count" id="tab-count-agents"></span></button>
+      <button class="tab" role="tab" type="button" id="tab-btn-live" aria-controls="tab-live" data-tab="live"><i class="live-dot" aria-hidden="true"></i>Live now <span class="tab-count" id="tab-count-live"></span></button>
+      <button class="tab" role="tab" type="button" id="tab-btn-graph" aria-controls="tab-graph" data-tab="graph">Reasoning graph</button>
+      <button class="tab" role="tab" type="button" id="tab-btn-skills" aria-controls="tab-skills" data-tab="skills">Skills <span class="tab-count" id="tab-count-skills"></span></button>
+      <button class="tab" role="tab" type="button" id="tab-btn-publish" aria-controls="tab-publish" data-tab="publish">To publish <span class="tab-count" id="tab-count-publish"></span></button>
+      <button class="tab" role="tab" type="button" id="tab-btn-rd" aria-controls="tab-rd" data-tab="rd">R&amp;D <span class="tab-count" id="tab-count-rd"></span></button>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-goals" aria-labelledby="tab-btn-goals">
+      <p class="section-copy">What every agent is asked to follow, and which agents have it.</p>
+      <div id="ov-goals" class="ov-goals"><p class="empty-state">Loading…</p></div>
+  <section class="goals-surface embedded" aria-labelledby="goals-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Direction</p>
+        <h2 id="goals-title">Objectives</h2>
+        <p class="section-copy">Set once for the whole project. New sessions start with it, and agents already working get it at their next step. Adding one uses no AI calls.</p>
+      </div>
+      <span id="goal-count" class="count-pill">—</span>
+    </div>
+    <form id="goal-form" class="goal-form">
+      <label id="goal-kind-label" hidden>Type<select id="goal-kind"><option value="Objective">Objective</option></select></label>
+      <label id="goal-parent-label" hidden>Serves the KPI<select id="goal-parent"></select></label>
+      <label class="goal-text">What should every agent follow?<input id="goal-text" type="text" maxlength="1000" required placeholder="Every public function has a test before the work is called done."></label>
+      <button id="goal-submit" class="button button-primary" type="submit">Send to all agents</button>
+    </form>
+    <p id="goal-status" class="hint" aria-live="polite"></p>
+    <details class="fold">
+      <summary>Delivery to each session</summary>
+      <div id="goal-list" class="goal-list"><p class="empty-state">Loading objectives…</p></div>
+    </details>
+  </section>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-agents" aria-labelledby="tab-btn-agents" hidden>
+      <p class="section-copy">Each agent with its latest sessions: what it was asked, what it is doing, how it ended.</p>
+      <div id="ov-agents" class="ov-agents"><p class="empty-state">Loading…</p></div>
+      <details class="fold">
+        <summary>Session history and saved handoffs</summary>
+  <section class="sessions-surface embedded" aria-labelledby="sessions-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Recent activity</p>
+        <h2 id="sessions-title">Latest agent sessions</h2>
+        <p class="section-copy">Expand a session to see its checkpoints, files, and context from the graph.</p>
+      </div>
+      <span id="session-count" class="count-pill">—</span>
+    </div>
+    <div id="latest-sessions" class="session-list" aria-live="polite">
+      <p class="empty-state">Loading recent sessions…</p>
+    </div>
+  </section>
+    <aside class="breakpoint-surface embedded">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Continuity</p>
+          <h2>Latest breakpoints</h2>
+        </div>
+        <span id="breakpoint-count" class="count-pill">—</span>
+      </div>
+      <p class="section-copy">The latest saved handoff from each agent.</p>
+      <div id="latest-breakpoints" class="breakpoint-list" aria-live="polite">
+        <p class="empty-state">Loading agent breakpoints…</p>
+      </div>
+    </aside>
+      </details>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-live" aria-labelledby="tab-btn-live" hidden>
+      <p class="section-copy">Agents working right now and their latest actions. Updates every few seconds.</p>
+      <div id="ov-live" class="ov-live" aria-live="polite"><p class="empty-state">Loading…</p></div>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-graph" aria-labelledby="tab-btn-graph" hidden>
+  <section class="overview-grid graph-only" aria-label="Graph overview">
+    <article class="surface graph-surface">
+      <div class="section-heading graph-heading">
+        <div>
+          <p class="eyebrow">Explore</p>
+          <h2>Reasoning graph</h2>
+          <p class="section-copy">Each session with its checkpoints and the files they changed, next to objectives, knowledge, rules and accepted public patterns.</p>
+        </div>
+        <button id="graph-home-btn" class="button button-quiet" type="button">Full graph</button>
+      </div>
+      <div id="graph-focus-label" class="graph-focus-label">Loading knowledge graph…</div>
+      <div id="graph-legend" class="graph-legend"></div>
+      <div class="graph-frame">
+        <svg id="graph-svg" role="img" aria-label="Interactive reasoning graph"></svg>
+      </div>
+      <div class="graph-review-grid">
+        <section class="graph-review-panel" aria-labelledby="graph-overlay-title">
+          <h3 id="graph-overlay-title">Sessions by agent</h3>
+          <p class="hint">The latest checkpoint of each session.</p>
+          <div id="graph-overlays" class="graph-overlays"><p class="empty-state">Loading overlays…</p></div>
+        </section>
+        <section id="graph-node-detail" class="graph-review-panel graph-node-detail" aria-live="polite">
+          <h3>Node details</h3>
+          <p class="hint">Select any node to focus on it and see its direct graph connections.</p>
+        </section>
+      </div>
+    </article>
+
+  </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="tab-skills" aria-labelledby="tab-btn-skills" hidden>
+  <section class="goals-surface embedded" aria-labelledby="learn-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Learned from the agents' notes</p>
+        <h2 id="learn-title">Skills from notes</h2>
+        <p class="section-copy">What your own agents found out while working: how a task was solved once its tests passed, failures and their fixes, facts about the code. A skill in the graph is told to every agent working on its files; it stays in this private graph.</p>
+      </div>
+    </div>
+    <fieldset class="skill-setting">
+      <legend>New skills</legend>
+      <label><input type="radio" name="skill-setting" value="auto"> Added on their own once tests confirm them</label>
+      <label><input type="radio" name="skill-setting" value="approve"> I approve each one first</label>
+      <span id="skill-setting-status" class="hint" aria-live="polite"></span>
+    </fieldset>
+    <h3 class="skill-group">Agents are told now <span id="skills-count" class="count-pill">—</span></h3>
+    <div id="skills-list" class="skill-list"><p class="empty-state">Loading…</p></div>
+    <button id="skills-more" class="button button-quiet button-small" type="button" hidden></button>
+    <h3 class="skill-group">Waiting <span id="learn-count" class="count-pill">—</span></h3>
+    <div id="learn-list" class="skill-list"><p class="empty-state">Loading…</p></div>
+    <button id="learn-more" class="button button-quiet button-small" type="button" hidden></button>
+  </section>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-publish" aria-labelledby="tab-btn-publish" hidden>
+  <section class="goals-surface embedded" aria-labelledby="publish-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">For others, only with your yes</p>
+        <h2 id="publish-title">To publish</h2>
+        <p class="section-copy">Everything learned here that could help others, as general lessons your AI writes without your names. Each one shows exactly what would be published. Agree or drop it here; publish the agreed ones with <code>zenos publish</code>, which asks you about each one.</p>
+      </div>
+      <span id="publish-count" class="count-pill">—</span>
+    </div>
+    <p id="publish-summary" class="hint"></p>
+    <div id="publish-list" class="goal-list"><p class="empty-state">Loading…</p></div>
+  </section>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-rd" aria-labelledby="tab-btn-rd" hidden>
+  <section class="rd-surface embedded" aria-labelledby="rd-title">
+    <div class="section-heading rd-heading">
+      <div>
+        <p class="eyebrow">Explore what others have learned</p>
+        <h2 id="rd-title">Public graph suggestions</h2>
+        <p class="section-copy">Potentially useful patterns matched to the team’s current work. For each one: accept it (your agents working on its files get it, with where it came from), reject it, or try it first in an experiment, a temporary copy of this graph with the pattern in it. Nothing reaches your agents before you accept. Your name (top right) is recorded with each decision.</p>
+      </div>
+      <button id="rd-refresh-suggestions" class="button button-quiet" type="button">Refresh suggestions</button>
+    </div>
+    <fieldset class="skill-setting" id="rd-search-setting">
+      <legend>Search the public graph</legend>
+      <label><input type="radio" name="rd-search-mode" value="auto"> On its own, for each new task</label>
+      <label><input type="radio" name="rd-search-mode" value="manual"> Only when I search</label>
+      <label><input type="radio" name="rd-search-mode" value="off"> Never</label>
+      <span id="rd-search-status" class="hint" aria-live="polite"></span>
+    </fieldset>
+    <form id="rd-search-form" class="rd-search">
+      <input id="rd-search-text" type="search" placeholder="Describe a problem, e.g. retry a failed upload" aria-label="Search the public graph">
+      <button class="button button-quiet" type="submit">Search</button>
+      <span class="hint">Only numbers made from this text leave your machine, never the text or your code.</span>
+    </form>
+    <div class="suggestion-grid">
+      <div class="suggestion-column">
+        <h3>Similar problems</h3>
+        <p class="hint">Patterns from work with a similar problem.</p>
+        <div id="rd-same-approach-list" class="suggestion-list"><p class="empty-state">Loading suggestions…</p></div>
+      </div>
+      <div class="suggestion-column">
+        <h3>Related approaches</h3>
+        <p class="hint">Ideas from a different area that may transfer.</p>
+        <div id="rd-related-fields-list" class="suggestion-list"><p class="empty-state">Loading suggestions…</p></div>
+      </div>
+    </div>
+    <h3>Being tried in an experiment</h3>
+    <p class="hint">Each runs in its own temporary graph. Accept brings only what the experiment added into this graph; reject deletes the temporary graph.</p>
+    <div id="rd-trying-list" class="suggestion-list"><p class="empty-state">None.</p></div>
+  </section>
+    </div>
+  </section>
+
+  <section class="surface chat-surface" aria-labelledby="chat-title">
+    <div class="chat-intro">
+      <div>
+        <p class="eyebrow">Ask the graph</p>
+        <h2 id="chat-title">A shared place for managers and coders</h2>
+        <p class="section-copy">Ask about progress, objectives, an agent’s breakpoint, or a specific session. Answers use a short graph summary and cite the graph records they draw from.</p>
+      </div>
+      <div class="chat-avatar" aria-hidden="true">Z</div>
+    </div>
+    <div id="chat-log" class="chat-log" aria-live="polite">
+      <div class="chat-welcome"><span class="welcome-dot"></span><span>Ask a question about the work in this graph.</span></div>
+    </div>
+    <div class="chat-compose">
+      <label class="sr-only" for="chat-question">Ask about the graph</label>
+      <textarea id="chat-question" rows="2" placeholder="What is each agent working on? Which objective is at risk?" maxlength="4000"></textarea>
+      <div class="chat-compose-footer">
+        <p class="chat-cost-note">Cost estimate shown before each answer.</p>
+        <div class="chat-actions">
+          <span id="chat-estimate" class="chat-estimate" aria-live="polite"></span>
+          <button id="chat-estimate-btn" class="button button-quiet" type="button">Estimate</button>
+          <button id="chat-ask-btn" class="button button-primary" type="button" disabled>Ask graph <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="surface import-surface" aria-labelledby="import-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Private graph</p>
+        <h2 id="import-title">Build a graph from a document</h2>
+        <p class="section-copy">Zenos uses the configured AI helper to extract connected knowledge and keeps the result in this private graph.</p>
+      </div>
+    </div>
+    <form id="document-import-form" class="document-import-form">
+      <label class="document-import-file">Document<input id="document-import-file" type="file" accept=".md,.markdown,.txt,.rst,.html,.htm,.pdf,.docx" required></label>
+      <label class="document-import-provider">AI helper<select id="document-import-provider"><option value="server">Server configured</option><option value="anthropic">Anthropic API</option><option value="openai">OpenAI API</option><option value="openrouter">OpenRouter</option><option value="none">No AI (free, sections only)</option></select></label>
+      <label class="document-import-key">Provider API key<input id="document-import-key" type="password" autocomplete="off" spellcheck="false" placeholder="Needed for API providers; this import only"></label>
+      <button id="document-import-submit" class="button button-primary" type="submit">Import and build graph</button>
+    </form>
+    <p id="document-import-status" class="hint" aria-live="polite">Loading import provider…</p>
+  </section>
+
+  <section class="surface sketchpad-surface" aria-labelledby="sketchpad-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Collaborative work</p>
+        <h2 id="sketchpad-title">Private sketchpads</h2>
+        <p class="section-copy">Goals, drafts, revisions, and discussion stay in the private graph. Accept a final proposal to merge only its sanitized contribution into the shared public graph.</p>
+      </div>
+      <button id="sketchpad-refresh" class="button button-quiet" type="button">Refresh</button>
+    </div>
+    <div class="sketchpad-grid">
+      <form id="sketchpad-create-form" class="sketchpad-form">
+        <h3>Create a private sketchpad</h3>
+        <label>Title<input name="title" required maxlength="120" placeholder="Goal-specific workspace"></label>
+        <label>Goal<textarea name="goal" required rows="2" maxlength="1200" placeholder="What are the agents trying to achieve?"></textarea></label>
+        <label>Acceptance criteria<textarea name="criteria" required rows="3" placeholder="One criterion per line"></textarea></label>
+        <label>Owner name<input name="owner" value="owner" required maxlength="80"></label>
+        <button class="button button-primary" type="submit">Create sketchpad</button>
+        <p id="sketchpad-create-status" class="hint" aria-live="polite"></p>
+      </form>
+      <div>
+        <div id="sketchpad-list" class="sketchpad-list"><p class="empty-state">Loading sketchpads…</p></div>
+        <div id="sketchpad-detail" class="sketchpad-detail"><p class="empty-state">Select a sketchpad to review its goal and proposals.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page-footer"><span>ZENOS</span><span>One reasoning graph for multi-agent work</span></footer>
+</main>
+
+<script src="/static/graph.js?v=20261223-tabs"></script>
+<script src="/static/app.js?v=20261223-runs"></script>
+<script src="/static/overview.js?v=20261223-runs"></script>
+</body>
+</html>

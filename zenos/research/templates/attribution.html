@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Zenos · Research assignments</title>
+<style>
+body{margin:auto;max-width:1040px;padding:4vw;background:#f5f6f0;color:#163b34;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header,small{font:600 12px monospace;text-transform:uppercase;letter-spacing:.1em}
+header{border-bottom:1px solid #a6bdb7;padding-bottom:1rem;display:flex;justify-content:space-between}
+h1{font:normal clamp(30px,5vw,54px) Georgia;margin-bottom:.5rem}
+h2{line-height:1.2;margin:.6rem 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px;margin:2rem 0}
+article{background:#fff;border:1px solid #d4e3de;border-radius:14px;padding:24px}
+b{color:#0b705d}strong{font-size:24px;display:block}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+td,th{border-bottom:1px solid #e0ebe7;padding:8px 4px}
+summary{cursor:pointer}details{margin-top:18px}aside{background:#e3f1eb;border-radius:8px;padding:14px;margin:20px 0}
+</style>
+<header>Zenos / Research <span>Private · Offline</span></header>
+{% for pad in pads %}
+<h1>{{ pad.title }}</h1>
+<p>{{ pad.goal }} · {{ pad.criteria }}</p>
+<section>
+{% for row in pad.submissions %}
+<article>
+<small>{{ row.agent }} · {{ row.status }}</small>
+<h2>{{ row.task }}</h2>
+<p><b>{{ row.client }}</b> · {{ row.model }}<br>{{ row.role or 'Role unrecorded' }}</p>
+{% if row.received_from %}<p>Handoff from {{ row.received_from|join(', ') }}</p>{% endif %}
+{% if row.best_valid_attempt %}
+{% set best=row.best_valid_attempt %}
+<aside>Best attempt with matching output
+<strong>{{ best.vm_steps if best.vm_steps is defined else best.queries }} {{ 'VM steps' if best.vm_steps is defined else 'queries' }}</strong>
+{{ 'Met target' if best.passed else 'Below target' }}</aside>
+<table><tr><th>Design</th><th>Work</th><th>Exact match</th></tr>
+{% for m in row.attempts %}<tr><td>{{ m.columns|join(', ') if m.columns is defined else 'Batch ' ~ m.batch }}</td><td>{{ m.vm_steps if m.vm_steps is defined else m.queries }}</td><td>{{ 'Yes' if m.identical else 'No' }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if row.result %}<p>Submitted result · {{ row.result }}</p>{% endif %}
+{% if row.usage %}{% set u=row.usage %}
+<p>{{ u.input_tokens }} input · {{ u.output_tokens }} output tokens<br>
+{% if u.provider_cost_usd == 0 %}Local · $0 provider cost{% elif u.api_equivalent_usd is number %}API equivalent ~ USD {{ '%.5f'|format(u.api_equivalent_usd) }}{% else %}Cost unknown{% endif %}</p>
+{% else %}<p>Usage unrecorded</p>{% endif %}
+<details><summary>Evidence and attribution</summary>
+<p>{{ row.approach }}</p><p>{{ row.evidence }}</p><p>{{ row.limitations }}</p>
+<p>{{ row.lesson }}</p>
+<p>Started {{ row.started or 'unknown' }}<br>Submitted {{ row.submitted or 'unknown' }}</p>
+<p>Session {{ row.session or 'unknown' }}</p>
+{% if row.usage %}{% for field,v in row.usage.items() %}{{ field|replace('_',' ') }} · {{ v }}<br>{% endfor %}{% endif %}
+</details></article>
+{% else %}<p>No assignments recorded.</p>{% endfor %}
+</section>
+{% endfor %}
+</html>

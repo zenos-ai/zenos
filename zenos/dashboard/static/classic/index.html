@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>zenos dashboard</title>
+<link rel="icon" href="/static/brand/favicon.svg">
+<link rel="stylesheet" href="/static/classic/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo" role="img" aria-label="zenos"></div>
+  <span class="sub">One reasoning graph for multi-agent work. Summary first - the full graph is a
+     drill-down, never the default.</span>
+  <label class="small" for="run-pick">Run:
+    <select id="run-pick"></select>
+  </label>
+  <button id="open-graph-btn" type="button">Open full graph</button>
+</header>
+
+<nav id="main-tabs">
+  <button data-view="manager" class="active">Manager</button>
+  <button data-view="coders">Coders</button>
+  <button data-view="rd">R&amp;D</button>
+  <button data-view="explorer">Explorer</button>
+</nav>
+
+<section id="view-manager" class="view visible" data-view>
+  <div class="grid3">
+    <div class="card" id="mgr-kpi-card" hidden>
+      <h3>KPI &rarr; Objective tree</h3>
+      <p class="hint">Reach, kept/missed (compliance) and conflicts per agent.</p>
+      <div id="mgr-kpi-tree"></div>
+      <h4>KPI links to review</h4>
+      <p class="hint">applies_to edges whose target node no longer exists (e.g. after a reindex).</p>
+      <div id="mgr-orphaned-list"></div>
+      <h4>Add a KPI/Objective, in plain language</h4>
+      <textarea id="mgr-goal-text" rows="2" placeholder="e.g. Keep attachment storage cost low and logged."></textarea>
+      <button id="mgr-draft-btn" type="button">Draft</button>
+      <div id="mgr-draft-result"></div>
+    </div>
+    <div class="card">
+      <h3>Agents</h3>
+      <table class="data" id="mgr-agents-table">
+        <thead><tr><th>dev</th><th>tool/model</th><th>sessions</th><th>tasks</th><th>cost</th><th>finished</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h3>Coverage map</h3>
+      <table class="data" id="mgr-coverage-table">
+        <thead><tr><th>repo</th><th>covered / total files</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card" id="chat-panel">
+      <h3>Progress chat</h3>
+      <p class="hint">Answers from a graph summary (KPI/objective state, team status, latest
+         breakpoint per agent, cost per agent) across every agent - a single session is fetched
+         only if your question names it. Capped at $0.01/question.</p>
+      <div id="chat-log"></div>
+      <textarea id="chat-question" rows="2" placeholder="Ask about progress across the team..."></textarea>
+      <div class="estimate" id="chat-estimate"></div>
+      <button id="chat-estimate-btn" type="button">Estimate</button>
+      <button id="chat-ask-btn" type="button" disabled>Ask (after estimate)</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Savings</h3>
+    <p class="hint">Real meter data, per session: this run's own cost ("after") against the
+       company's configured baseline ("before", e.g. base repeat 3) - one run each, not a
+       measured saving.</p>
+    <div id="mgr-savings-content"></div>
+  </div>
+</section>
+
+<section id="view-coders" class="view" data-view>
+  <div class="card">
+    <h3>Agent lanes</h3>
+    <p class="hint">One lane per agent: tool/model, current task, last breakpoint, files in work,
+       context received. Click a lane to drill into its latest session.</p>
+    <div id="coders-lanes"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Overlaps</h3>
+      <p class="hint">Two agents with the same file in work.</p>
+      <div id="coders-overlaps"></div>
+    </div>
+    <div class="card">
+      <h3>Handoffs</h3>
+      <p class="hint">A task continued by a different agent.</p>
+      <div id="coders-handoffs"></div>
+    </div>
+  </div>
+</section>
+
+<section id="view-rd" class="view" data-view>
+  <div class="card">
+    <h3>Public patterns (C1)</h3>
+    <p class="hint">Real, accepted public patterns from the locally-mirrored public graph - each
+       with its own problem kind, mechanism (what was changed and why), compressed approach,
+       outcome, and source kind (real PR / real session / synthetic). Filters and search are
+       free, local, and never make a network call.</p>
+    <div id="rd-filter-chips" class="chips">
+      <button type="button" class="chip" data-facet="task_type">task_type</button>
+      <button type="button" class="chip" data-facet="goal">goal</button>
+      <button type="button" class="chip" data-facet="change_kind">change_kind</button>
+    </div>
+    <div id="rd-filter-value-row" hidden>
+      <input id="rd-filter-value" type="text" placeholder="value, e.g. bug: python" />
+      <button id="rd-filter-apply" type="button">Apply filter</button>
+      <button id="rd-filter-clear" type="button">Clear</button>
+    </div>
+    <div id="rd-filter-results"></div>
+
+    <h4>Same approach elsewhere</h4>
+    <p class="hint">Mechanism similar to this team's own current work, real before synthetic,
+       resolved before unresolved.</p>
+    <div id="rd-same-approach-list"></div>
+
+    <h4>Related approaches in other fields</h4>
+    <p class="hint">Mechanism similar, domain different - a suggestion only, never a confirmed
+       "same idea".</p>
+    <div id="rd-related-fields-list"></div>
+
+    <h4>Search patterns by mechanism</h4>
+    <div id="rd-search-row">
+      <input id="rd-search-box" type="text" placeholder="e.g. fix a currency rounding bug" />
+      <button id="rd-search-btn" type="button">Search</button>
+    </div>
+    <div id="rd-search-results"></div>
+
+    <h4>Related pattern clusters</h4>
+    <div id="rd-pattern-clusters-list"></div>
+  </div>
+
+  <div class="card">
+    <h3>R&amp;D experiments</h3>
+    <p class="hint">Haiku-written experiment cards, generated from the pattern clusters above
+       (paid, capped, estimate first). Each theme's own experiment card is generated once and
+       stored - opening this view never regenerates it; "Refresh" explicitly does, with an
+       estimate first.</p>
+    <button id="rd-refresh-btn" type="button">Refresh experiments (estimate first)</button>
+    <div id="rd-refresh-estimate"></div>
+    <div id="rd-experiments-list"></div>
+  </div>
+</section>
+
+<section id="view-explorer" class="view" data-view>
+  <div class="card">
+    <h3>The public reasoning graph</h3>
+    <p class="hint">Real reasoning patterns, PRs and agent paths, shared with others -
+       nothing here is any one company's private work.</p>
+    <div id="explorer-counts"></div>
+    <label class="small" for="explorer-query">Search by an idea:
+      <input id="explorer-query" type="text" placeholder="e.g. a date parsing bug">
+    </label>
+    <button id="explorer-search-btn" type="button">Open</button>
+    <div id="explorer-opened"></div>
+    <h4>Clusters</h4>
+    <div id="explorer-clusters"></div>
+    <h4>Accepted patterns</h4>
+    <div id="explorer-patterns"></div>
+  </div>
+</section>
+
+<section id="drilldown-panel" class="card" hidden>
+  <button id="drilldown-close" type="button">&times; close</button>
+  <div id="drilldown-content"></div>
+</section>
+
+<nav id="more-tabs">
+  <button data-tab="audit" class="active">Audit trail</button>
+  <button data-tab="experiments">Experiments</button>
+</nav>
+
+<section id="panel-audit" class="panel visible" data-panel>
+  <h3>Audit trail</h3>
+  <table class="data" id="audit-table"><thead><tr><th>when</th><th>actor</th><th>action</th>
+    <th>target</th><th>details</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="panel-experiments" class="panel" data-panel>
+  <h3>Experiments</h3>
+  <ul id="experiments-list" class="tree"></ul>
+</section>
+
+<script src="/static/classic/graph.js"></script>
+<script src="/static/classic/app.js"></script>
+</body>
+</html>

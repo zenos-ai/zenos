@@ -1,0 +1,66 @@
+# A company's private zenos server, reached by the team over HTTPS (RELEASE_PLAN.md, R4).
+# Guide: deploy/company/README.md. Run from the repository root:
+#   docker compose -f deploy/company/compose.yaml up -d --build
+name: zenos-company
+
+services:
+  zenos:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "zenos.connect.company", "--data", "/data", "--host", "0.0.0.0", "--port", "8787"]
+    environment:
+      ZENOS_ORG: ${ZENOS_ORG:?set ZENOS_ORG in .env}
+      ZENOS_REPOS: ${ZENOS_REPOS:-}
+      ZENOS_GIT_TOKEN: ${ZENOS_GIT_TOKEN:-}
+      ZENOS_GIT_USERNAME: ${ZENOS_GIT_USERNAME:-x-access-token}
+      ZENOS_REPO_PULL_MINUTES: ${ZENOS_REPO_PULL_MINUTES:-60}
+      ZENOS_TEAM_ADMIN_TOKEN: ${ZENOS_TEAM_ADMIN_TOKEN:?set ZENOS_TEAM_ADMIN_TOKEN in .env}
+      ZENOS_PUBLIC_URL: ${ZENOS_PUBLIC_URL:-}
+      ZENOS_IMPORT_PROVIDER: ${ZENOS_IMPORT_PROVIDER:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      ZENOS_BACKUP_DIR: /backups
+      ZENOS_BACKUP_EVERY_HOURS: ${ZENOS_BACKUP_EVERY_HOURS:-24}
+      ZENOS_BACKUP_KEEP: ${ZENOS_BACKUP_KEEP:-14}
+      HF_HOME: /models
+      HF_HUB_DISABLE_XET: "1"
+    expose:
+      - "8787"
+    ports:
+      - "127.0.0.1:${ZENOS_LOCAL_PORT:-8787}:8787"
+    volumes:
+      - graph:/data
+      - backups:/backups
+      - model_cache:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      ZENOS_DOMAIN: ${ZENOS_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      zenos:
+        condition: service_healthy
+
+volumes:
+  graph:
+  backups:
+  model_cache:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,70 @@
+{
+  "about": "Examples of what each kind of text means, for zenos.share.meaning. Add examples to teach a kind; English for now.",
+  "kinds": {
+    "coordination": {
+      "about": "A note about who does what and when in the team, not about how the code works.",
+      "yes": [
+        "I'm taking the billing part, leave it to me",
+        "Agent 2 goes first, I will wait for it to finish",
+        "Blocked until the other session pushes its change",
+        "This file is mine for now, please do not edit it",
+        "Done with my part, the goal is complete",
+        "Only the export step is left, someone can pick it up",
+        "Reviewed the other agent's change, ok to commit",
+        "Split the work: you take the tests, I take the code",
+        "Waiting on the reviewer before I continue",
+        "Claimed the parser task"
+      ],
+      "no": [
+        "The parser drops the last line when the file has no newline at the end",
+        "Totals are rounded per line, not on the sum",
+        "The cache key must include the user id or two users see each other's data",
+        "Tests fail when the database is not running; use the local file database",
+        "The retry helper waits twice as long after each failure",
+        "Dates are stored in UTC and shown in local time",
+        "Importing the settings module starts a network connection",
+        "The function returns None when the list is empty instead of raising"
+      ]
+    },
+    "standing_rule": {
+      "about": "A sentence of the user's that sets a rule or a decision that should hold for later work.",
+      "yes": [
+        "Always run the tests before you hand over the code",
+        "Never push to the main branch",
+        "From now on use the new payment provider",
+        "We decided to keep the old API for one more release",
+        "Do not add features that are not in the plan",
+        "Only use English in the user interface for now",
+        "Every change needs a test",
+        "Use integer cents for money, not floats",
+        "Ask me before any paid call",
+        "Keep the answers short",
+        "Library code never logs to the console",
+        "Money is always kept in integer cents",
+        "The public API stays backward compatible",
+        "Secrets never go into the repository",
+        "Errors are always returned, not printed"
+      ],
+      "no": [
+        "Can you look at why the build failed?",
+        "Add a button that exports the report",
+        "What does this function do?",
+        "Here is the error I got when I ran it",
+        "Fix the typo in the title",
+        "Show me the list of open tasks",
+        "Thanks, that works now",
+        "Rename the column to created at",
+        "Now build the settings page",
+        "Next, add the export button to the report",
+        "Then write the tests for the new form",
+        "Make the header blue",
+        "Build the second part of the checkout flow",
+        "Please look around the code first",
+        "Then stop and tell me",
+        "Start by reading the readme",
+        "Look at the failing test first",
+        "Check the logs and report back"
+      ]
+    }
+  }
+}

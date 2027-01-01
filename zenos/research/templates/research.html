@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zenos · Research</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f5f5ef;color:#18372f;font:16px/1.5 system-ui,sans-serif}
+main,header {max-width:1080px;margin:auto;padding:24px}
+header {display:flex;justify-content:space-between;border-bottom:1px solid #ced6cc}
+small,header {font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+h1,h2,h3,p {margin:0 0 12px}
+h1 {font:normal clamp(34px,6vw,62px)/1.1 Georgia,serif;letter-spacing:-.04em;max-width:800px}
+h2 {font-size:20px;margin-top:32px}
+a {color:#076b55;text-underline-offset:4px}
+section {margin-top:24px}
+article,details {padding:20px;border:1px solid #d6ded4;background:white;border-radius:12px;overflow-wrap:anywhere}
+summary {cursor:pointer;font-weight:600}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:14px}
+.task {display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #ced6cc}
+.tag {display:inline-block;background:#dbefdf;padding:4px 10px;border-radius:16px;font-size:13px}
+.failure {background:#f9e2cf;color:#884211}
+dt {font-size:13px;color:#47655c;margin-top:12px}
+dd {margin:0}
+code {font-size:13px;overflow-wrap:anywhere}
+</style>
+{% if trial %}
+<header>Zenos / Research<span>Private · Local snapshot</span></header>
+<main>
+<small>Measured trial · {{ trial.proposals|length }} of 2 workers finished</small>
+<h1>{{ trial.title }}</h1>
+<p>{{ trial.goal }}</p>
+<article><small>Success criteria</small><br>{{ trial.criteria }}</article>
+<h2>Work and evidence</h2>
+<div class="grid">
+{% for task in tasks %}
+<article><small>Step {{ loop.index }}</small>
+<h3>{{ task }}</h3>
+{% if loop.index0 < trial.proposals|length %}
+{% set q = trial.proposals[loop.index0] %}
+<p>{{ q.author }} · <span class="tag">{{ 'Awaiting owner review' if q.state == 'pending' else q.state }}</span></p>
+<dl><dt>Measured</dt><dd>{{ q.report.result }}</dd><dt>Evidence</dt><dd>{{ q.report.evidence }}</dd></dl>
+<p>{{ q.report.lesson }}</p>
+{% else %}<p>{{ 'Ready to run' if loop.index0 == trial.proposals|length else 'Waiting for baseline' }}</p>{% endif %}
+</article>
+{% endfor %}
+</div>
+<h2>Next step</h2>
+<p>{{ {'baseline':'Run the baseline worker.', 'batch':'Run the batch worker against the saved baseline.', 'review':'Review both results in the terminal before accepting or rejecting them.', 'finished':'Review complete. No findings were published.'}[trial.next_step] }}</p>
+<p>Local SQLite measurements on generated data. Times vary. This trial measures query count, not energy.</p>
+<p>Run <code>python -m zenos sketchpad trial status --report</code> to generate a fresh snapshot.</p>
+</main>
+{% else %}
+<header><a href="/">Zenos / Research</a><span>{{ 'Synthetic demo' if demo else 'Loopback pilot' }}</span></header>
+<main>
+{% if pad %}
+{% if demo %}
+<small>Completed example · 2 of 2 tasks reviewed</small>
+<p>These numbers are fictional. No agents are running and no energy was measured.</p>
+{% else %}
+<small>Public sketchpad · {{ pad.brief.status }} · Version {{ pad.version }}</small>
+{% endif %}
+<h1>{{ pad.brief.title }}</h1>
+<p><strong>{{ "Approach" if demo else "Goal" }}</strong> · {{ pad.brief.goal }}</p>
+<article><small>Success criteria</small><br>{{ pad.brief.criteria }}</article>
+{% if demo %}<p>To run a real database experiment locally, use <code>python -m zenos sketchpad trial start</code> in your Zenos environment.</p>{% endif %}
+<h2>Research tasks</h2>
+{% for task in pad.tasks %}
+<div class="task"><span>{{ task.title }}</span><span class="tag">{{ task.state }}</span></div>
+{% endfor %}
+<h2>Reviewed findings · {{ pad.findings|length }}</h2>
+<div class="grid">
+{% for item in pad.findings %}
+<article>
+<p><span class="tag {{ 'failure' if item.kind == 'Failure' }}">{{ ("Met both targets" if item.kind == "CandidateSkill" else "Exceeded latency limit") if demo else item.kind }}</span></p>
+<h3>{{ item.approach }}</h3>
+<p>{{ item.lesson }}</p>
+<dl><dt>Baseline</dt><dd>{{ item.baseline }}</dd><dt>Result</dt><dd>{{ item.result }}</dd></dl>
+<details><summary>Evidence and limits</summary>
+<dl><dt>Evidence</dt><dd>{{ item.evidence }}</dd><dt>Limits</dt><dd>{{ item.limitations }}</dd></dl></details>
+</article>
+{% else %}<p>No reviewed findings yet.</p>{% endfor %}
+</div>
+{% if not demo %}<h2>Connect locally</h2><code>python -m zenos sketchpad --port {{ port }} --graph local.duckdb clone {{ pad.id }}</code>{% endif %}
+{% else %}
+<h1>Public sketchpads</h1><p>Explore research goals and reviewed results.</p>
+<section class="grid">
+{% for item in pads %}<article><a href="/pads/{{ item.id }}">{{ item.title }}</a></article>
+{% else %}<p>No public research yet.</p>{% endfor %}
+</section>
+{% endif %}
+</main>
+{% endif %}
+</html>
